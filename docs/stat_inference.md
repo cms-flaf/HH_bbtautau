@@ -24,7 +24,9 @@ cmsEnv python3 StatInference/dc_make/create_datacards.py \
 Configurations live in [`StatInference/config/`](https://github.com/cms-flaf/StatInference/tree/main/config):
 
 - Resonant X→HH→bb̄ττ: `x_hh_bbtautau_run3.yaml` (Run 2: `x_hh_bbtautau_run2.yaml`).
-- Non-resonant HH→bb̄ττ: the corresponding non-resonant config in the same directory.
+- Non-resonant HH→bb̄ττ: `config/Datacards/hh_bbtautau_run3_nonres.yaml` in this repository, built
+  through the law chain (`CreateDatacardsTask`); see
+  [`config/Datacards/README.md`](https://github.com/cms-flaf/HH_bbtautau/blob/main/config/Datacards/README.md).
 
 ## 2. Run limits
 
@@ -41,11 +43,15 @@ Hints:
 - add `--print-status 0` to get the workflow status and the output file name;
 - background and options: the [cms-hh inference documentation](https://cms-hh.web.cern.ch/tools/inference/).
 
-**Non-resonant** (run combine directly on the datacard):
+**Non-resonant** (the signal-strength limit `r` per era and combined, through the law chain):
 
 ```sh
-cmsEnv combine StatInference/config/datacard_*.txt -t -1
+law run NonResonantLimitsTask --version <version> --era Run3_2022EE --workflow local
 ```
+
+It builds the datacards if needed and writes `limits.json`; see `config/Datacards/README.md`.
+The integration CI's card sets `allow_no_background: true` (with `allow_zero_integral` on its
+Asimov `data_obs`), so a bin left without background by its few events does not stop the chain.
 
 ## 3. Pulls & impacts
 
