@@ -42,22 +42,24 @@ ROOT.gInterpreter.Declare("""
         return 0.;
     }
     float getCorrectSingleLepWeight(const float& lep1_pt, const float& lep1_eta, const bool& lep1_matching, const float& lep1_weight,const float& lep2_pt, const float& lep2_eta, const bool& lep2_matching, const float& lep2_weight){
+        if(lep1_matching && !lep2_matching){
+            return lep1_weight;
+        }
+        if(!lep1_matching && lep2_matching){
+            return lep2_weight;
+        }
+        if(!lep1_matching && !lep2_matching){
+            return 1.f;
+        }
         if(lep1_pt > lep2_pt){
-            return lep1_matching? lep1_weight : 1.f;
+            return lep1_weight;
         }
         else if(lep1_pt == lep2_pt){
-            if(abs(lep1_eta) < abs(lep2_eta)){
-                return lep1_matching? lep1_weight : 1.f;
-            }
-            else if(abs(lep1_eta) > abs(lep2_eta)){
-                return lep2_matching? lep2_weight : 1.f;
-            }
+            return abs(lep1_eta) <= abs(lep2_eta) ? lep1_weight : lep2_weight;
         }
         else{
-            return lep2_matching? lep2_weight : 1.f;
+            return lep2_weight;
         }
-    throw std::invalid_argument("ERROR: no suitable single lepton candidate");
-
     }
 
     float crossTrig_trgSF (const bool HLT_singleEle, const bool HLT_etau, float single_ele_effMc, float ele_leg_effMc, float tau_leg_effMc, float single_ele_effData, float ele_leg_effData, float tau_leg_effData) {
